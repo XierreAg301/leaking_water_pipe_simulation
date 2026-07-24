@@ -17,6 +17,10 @@ explicit finite-difference update across five equally spaced pipe positions.
 | Simulation duration | 8 s |
 | Sampling interval | 2 s |
 
+## How the Simulation Works
+
+[![Professional flowchart of the pollutant diffusion simulation](docs/images/pollutant-diffusion-flowchart.png)](docs/images/pollutant-diffusion-flowchart.png)
+
 ## Requirements
 
 - Python 3
@@ -57,6 +61,8 @@ highest near the source.
 ```text
 .
 ├── pollutant_diffusion.py
-├── docs/images/
+├── docs/
+│   ├── diagrams/
+│   └── images/
 └── README.md
 ```

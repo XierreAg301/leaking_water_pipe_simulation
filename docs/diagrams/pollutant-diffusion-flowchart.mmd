@@ -1,0 +1,53 @@
+flowchart LR
+    subgraph SETUP["1 · Model setup"]
+        direction TB
+        START(["Start"])
+        CONFIG["Configure domain<br/>L = 20 m · nodes = 5 · r = 0.20<br/>times = 0, 2, 4, 6, 8 s"]
+        STATE["Initialize state matrix C<br/>shape = 5 × 5<br/>C[0, :] = [80, 0, 0, 0, 0] ppm"]
+        START --> CONFIG --> STATE
+    end
+
+    subgraph SOLVER["2 · Explicit FTCS integration"]
+        direction TB
+        HAS_TIME{"Next time step?"}
+        COPY["Copy previous row<br/>C_new ← C_old"]
+        HAS_NODE{"Next interior node?"}
+        STENCIL["Evaluate centered stencil<br/>ΔC = r(C_left − 2C_center + C_right)"]
+        UPDATE["Update concentration<br/>C_new[i] ← C_old[i] + ΔC"]
+        NEXT_TIME["Advance time index"]
+        BOUNDARY["Invariant<br/>C(0, t) = 80 ppm<br/>C(20, t) = 0 ppm"]
+
+        HAS_TIME -- "Yes" --> COPY --> HAS_NODE
+        HAS_NODE -- "Yes" --> STENCIL --> UPDATE --> HAS_NODE
+        HAS_NODE -- "No" --> NEXT_TIME --> HAS_TIME
+        COPY -.-> BOUNDARY
+    end
+
+    subgraph REPORT["3 · Report results"]
+        direction TB
+        OUTPUT[/"Print positions, times,<br/>and concentration matrix"/]
+        FINISH(["End"])
+        OUTPUT --> FINISH
+    end
+
+    STATE --> HAS_TIME
+    HAS_TIME -- "No" --> OUTPUT
+
+    %% Semantic colors distinguish setup, computation, decisions, I/O, and invariants.
+    classDef terminal fill:#0f172a,stroke:#020617,color:#ffffff,stroke-width:2px;
+    classDef setup fill:#dbeafe,stroke:#2563eb,color:#172554,stroke-width:1.5px;
+    classDef process fill:#dcfce7,stroke:#16a34a,color:#052e16,stroke-width:1.5px;
+    classDef decision fill:#fef3c7,stroke:#d97706,color:#451a03,stroke-width:2px;
+    classDef output fill:#ede9fe,stroke:#7c3aed,color:#2e1065,stroke-width:1.5px;
+    classDef note fill:#f8fafc,stroke:#64748b,color:#0f172a,stroke-width:1.5px,stroke-dasharray:5 3;
+
+    class START,FINISH terminal;
+    class CONFIG,STATE setup;
+    class COPY,STENCIL,UPDATE,NEXT_TIME process;
+    class HAS_TIME,HAS_NODE decision;
+    class OUTPUT output;
+    class BOUNDARY note;
+
+    style SETUP fill:#f8fafc,stroke:#94a3b8,stroke-width:1px;
+    style SOLVER fill:#f8fafc,stroke:#94a3b8,stroke-width:1px;
+    style REPORT fill:#f8fafc,stroke:#94a3b8,stroke-width:1px;

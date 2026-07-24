@@ -1,0 +1,17 @@
+flowchart TB
+    START(["Start"]) --> CONFIG["Define pipe, grid size, sample times, and r"]
+    CONFIG --> ALLOCATE["Allocate concentration matrix C"]
+    ALLOCATE --> INITIALIZE["Apply initial and fixed boundary values"]
+    INITIALIZE --> SET_TIME["Set time_idx = 1"]
+    SET_TIME --> CHECK_TIME{"time_idx < time_count?"}
+    CHECK_TIME -- "No" --> OUTPUT["Print positions, times, and C"]
+    OUTPUT --> END(["End"])
+    CHECK_TIME -- "Yes" --> COPY["Copy previous row into current row"]
+    COPY --> SET_POSITION["Set pos_idx = 1"]
+    SET_POSITION --> CHECK_POSITION{"pos_idx < position_count - 1?"}
+    CHECK_POSITION -- "Yes" --> CHANGE["Compute ppm_change from the centered second difference"]
+    CHANGE --> UPDATE["Add ppm_change to the current node"]
+    UPDATE --> NEXT_POSITION["Increment pos_idx"]
+    NEXT_POSITION --> CHECK_POSITION
+    CHECK_POSITION -- "No" --> NEXT_TIME["Increment time_idx"]
+    NEXT_TIME --> CHECK_TIME
